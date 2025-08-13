@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Chat with Colors</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; margin: 0; padding: 0; }
+        #messages { list-style-type: none; padding: 10px; max-width: 500px; margin: auto; }
+        #messages li { padding: 8px 12px; border-radius: 15px; margin: 5px 0; color: white; max-width: 70%; word-wrap: break-word; }
+        form { display: flex; margin: auto; max-width: 500px; padding: 10px; }
+        input { flex: 1; padding: 10px; border: none; border-radius: 10px; margin-right: 5px; }
+        button { padding: 10px; border: none; background: #0984e3; color: white; border-radius: 10px; cursor: pointer; }
+        button:hover { background: #74b9ff; }
+        #usernameForm { display: flex; max-width: 500px; margin: 50px auto; padding: 10px; }
+        #usernameInput { flex: 1; padding: 10px; border-radius: 10px; border: none; margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <div id="usernameSection">
+        <form id="usernameForm">
+            <input id="usernameInput" placeholder="Enter your name" autocomplete="off">
+            <button>Join Chat</button>
+        </form>
+    </div>
+
+    <ul id="messages" style="display:none;"></ul>
+    <form id="form" action="" style="display:none;">
+        <input id="input" autocomplete="off" placeholder="Type a message..." />
+        <button>Send</button>
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const usernameForm = document.getElementById('usernameForm');
+        const usernameInput = document.getElementById('usernameInput');
+        const messages = document.getElementById('messages');
+        const chatForm = document.getElementById('form');
+        const input = document.getElementById('input');
+
+        usernameForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (usernameInput.value.trim()) {
+                socket.emit('set username', usernameInput.value);
+                document.getElementById('usernameSection').style.display = 'none';
+                messages.style.display = 'block';
+                chatForm.style.display = 'flex';
+            }
+        });
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (input.value.trim()) {
+                socket.emit('chat message', input.value);
+                input.value = '';
+            }
+        });
+
+        socket.on('chat message', (data) => {
+            const li = document.createElement('li');
+            li.textContent = `${data.user}: ${data.text}`;
+            li.style.background = data.color;
+            messages.appendChild(li);
+            messages.scrollTop = messages.scrollHeight;
+        });
+    </script>
+</body>
+</html>
